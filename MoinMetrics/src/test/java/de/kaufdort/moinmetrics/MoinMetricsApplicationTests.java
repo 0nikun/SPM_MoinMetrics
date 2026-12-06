@@ -9,5 +9,4 @@ class MoinMetricsApplicationTests {
     @Test
     void contextLoads() {
     }
-
 }
