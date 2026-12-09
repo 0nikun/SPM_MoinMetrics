@@ -126,18 +126,4 @@ public class MetricsController {
         return metricsService.mapItemMargin();
     }
 
-    // Stärkster Artikel nach Deckungsbeitrag
-    @ResponseBody
-    @GetMapping("/api/metrics/bestItemByMargin")
-    public void bestItemsByMargin() {
-        metricsService.getItemsMargin();
-    }
-
-    // Schwächster Artikel nach Deckungsbeitrag
-    @ResponseBody
-    @GetMapping("/api/metrics/worstItemByMargin")
-    public void worstItemsByMargin() {
-        metricsService.getItemsMargin();
-    }
-
 }

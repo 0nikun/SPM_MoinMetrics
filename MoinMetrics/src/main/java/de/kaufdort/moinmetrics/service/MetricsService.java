@@ -94,6 +94,9 @@ public class MetricsService {
     }
 
     public boolean hasData() {
+        if (storage.getInstances() == null)
+            return false;
+
         return !storage.getInstances().isEmpty();
     }
 
@@ -104,7 +107,7 @@ public class MetricsService {
     // Gesamtsumme aller Einkäufe
     public int total() {
         Instances data = storage.getInstances();
-        int total = -1;
+        int total = 0;
 
         Attribute sum = data.attribute("Einkaufssumme");
 
@@ -309,9 +312,6 @@ public class MetricsService {
         });
 
         return margins;
-    }
-
-    public void getItemsMargin() {
     }
 
     public Map<String, Map<String, Double>> getItemsSupportMatrix() {
