@@ -12,20 +12,43 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 import java.util.List;
 
+/**
+ * Stellt die Maßnahmenliste bereit und verarbeitet Änderungen aus Formularen und AJAX-Anfragen.
+ */
 @Controller
 public class MeasureController {
     private final MeasureService measureService;
 
+    /**
+     * Erstellt den Controller für die Maßnahmenverwaltung.
+     *
+     * @param measureService Dienst zum Laden und Speichern von Maßnahmen
+     */
     public MeasureController(MeasureService measureService) {
         this.measureService = measureService;
     }
 
+    /**
+     * Zeigt die gespeicherten Maßnahmen in einer eigenen Ansicht an.
+     *
+     * @param model MVC-Modell für die Maßnahmenliste
+     * @return Name der Maßnahmenansicht
+     */
     @GetMapping("/measures")
     public String showMeasures(Model model) {
         model.addAttribute("measures", measureService.getAllMeasures());
         return "/measures";
     }
 
+    /**
+     * Legt eine Maßnahme an.
+     *
+     * @param name Name der neuen Maßnahme
+     * @param beschreibung Beschreibung der neuen Maßnahme
+     * @param requestedWith optionaler Header {@code X-Requested-With}
+     * @param model MVC-Modell für die aktualisierte Maßnahmenliste bei AJAX-Aufrufen
+     * @return Listenfragment für {@code XMLHttpRequest}, sonst Weiterleitung zum Maßnahmenbereich
+     */
     @PostMapping("/api/measures/create")
     public String createMeasure(
             @RequestParam("name") String name,
@@ -37,6 +60,16 @@ public class MeasureController {
         return measuresResponse(requestedWith, model);
     }
 
+    /**
+     * Aktualisiert eine vorhandene Maßnahme.
+     *
+     * @param id Kennung der Maßnahme
+     * @param name neuer Name
+     * @param beschreibung neue Beschreibung
+     * @param requestedWith optionaler Header {@code X-Requested-With}
+     * @param model MVC-Modell für die aktualisierte Maßnahmenliste bei AJAX-Aufrufen
+     * @return Listenfragment für {@code XMLHttpRequest}, sonst Weiterleitung zum Maßnahmenbereich
+     */
     @PostMapping("/api/measures/update")
     public String updateMeasure(
             @RequestParam("id") Long id,
@@ -49,6 +82,14 @@ public class MeasureController {
         return measuresResponse(requestedWith, model);
     }
 
+    /**
+     * Löscht eine Maßnahme anhand ihrer Kennung.
+     *
+     * @param id Kennung der Maßnahme
+     * @param requestedWith optionaler Header {@code X-Requested-With}
+     * @param model MVC-Modell für die aktualisierte Maßnahmenliste bei AJAX-Aufrufen
+     * @return Listenfragment für {@code XMLHttpRequest}, sonst Weiterleitung zum Maßnahmenbereich
+     */
     @PostMapping("/api/measures/delete")
     public String deleteMeasure(
             @RequestParam("id") Long id,
@@ -67,6 +108,12 @@ public class MeasureController {
         return "redirect:/metrics#massnahmen";
     }
 
+    /**
+     * Lädt eine einzelne Maßnahme.
+     *
+     * @param id Kennung der Maßnahme
+     * @return gespeicherte Maßnahme oder {@code null}, falls die Kennung unbekannt ist
+     */
     @GetMapping("/api/measures/get")
     public MeasureEntity getMeasure(
             @RequestParam("id") Long id
@@ -74,6 +121,11 @@ public class MeasureController {
         return measureService.getMeasureById(id);
     }
 
+    /**
+     * Lädt die gespeicherten Maßnahmen.
+     *
+     * @return Liste aller Maßnahmen
+     */
     @PostMapping("/api/measures/getAll")
     public List<MeasureEntity> getAllMeasures() {
         return measureService.getAllMeasures();

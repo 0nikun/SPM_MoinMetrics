@@ -9,6 +9,10 @@ import org.springframework.web.context.WebApplicationContext;
 
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 
+/**
+ * Basis für MVC-Integrationstests mit eingebundener Spring-Security-Filterkette und einer H2-Datenbank im
+ * Arbeitsspeicher.
+ */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:mvc",
         "spring.jpa.hibernate.ddl-auto=create-drop"
@@ -16,6 +20,9 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 public abstract class MvcIntegrationstest {
     @Autowired
     private WebApplicationContext kontext;
+    /**
+     * MVC-Testclient, der vor jedem Test mit dem Anwendungskontext eingerichtet wird.
+     */
     protected MockMvc mvc;
 
     @BeforeEach

@@ -11,9 +11,20 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
+/**
+ * Konfiguriert Formularanmeldung, Sitzungsverwaltung und Zugriffsschutz der Webanwendung.
+ */
 @Configuration
 public class SecurityConfig {
 
+    /**
+     * Erlaubt öffentliche Zugriffe auf die Anmeldung, Fehlerseiten und statische CSS- und JavaScript-Dateien.
+     * Erfordert für die übrigen Anfragen eine Anmeldung und öffnet danach die Importseite.
+     *
+     * @param http Konfiguration für die HTTP-Sicherheit
+     * @return Filterkette mit Zugriffsregeln, Formularanmeldung und Abmeldung
+     * @throws Exception wenn Spring Security die Filterkette nicht konfigurieren oder erstellen kann
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {
@@ -46,12 +57,24 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * Stellt einen Encoder bereit, der das Verfahren anhand des Präfixes des gespeicherten Passwort-Hashes
+     * auswählt.
+     *
+     * @return delegierender Passwort-Encoder von Spring Security
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return PasswordEncoderFactories
                 .createDelegatingPasswordEncoder();
     }
 
+    /**
+     * Registriert das vordefinierte Anwendungskonto mit der Rolle {@code USER} im Arbeitsspeicher.
+     *
+     * @param encoder Encoder für das Passwort des Kontos
+     * @return Benutzerdienst mit dem vorkonfigurierten Konto
+     */
     @Bean
     public UserDetailsService userDetailsService(
             PasswordEncoder encoder) {

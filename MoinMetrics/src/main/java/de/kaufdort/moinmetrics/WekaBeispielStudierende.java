@@ -18,34 +18,10 @@ import java.util.List;
 
 
 /**
- * Beispielprogramm, um WeKa in eclipse zu verwenden. <br>
- * <br>
- * <b>Bislang keinerlei Fehlerbehandlung, selbst drum kuemmern! </b><br>
- * Weitere Einstellungen (falls noetig) selbst recherchieren.<br>
- * Rueckgabestrings der Methoden ggf. nach den eigenen Beduerfnissen anpassen.<br>
+ * Eigenständiges Weka-Beispiel für häufigste Werte, Cluster, Apriori-Regeln und absolute Häufigkeiten.
+ * Der eingebettete ARFF-Datensatz enthält 25 Attribute. Die Indizes 0 bis 8 beschreiben Kundendaten
+ * und Einkaufsverhalten, Index 9 die Einkaufssumme und die Indizes 10 bis 24 die Warengruppen.
  *
- * <br>
- * Die Rohdaten liegen im CSV-Format vor und enthalten die folgenden 26
- * Attribute: <br>
- * 0..8 Kundendaten und Einkaufsverhalten <br>
- * 9 Einkaufssumme <br>
- * 10..24 gekaufte Waren (Warengruppen)
- *
- * <br>
- * <br>
- * fertige Analysen: <br>
- * - Top - Daten (haeufigsten Wert eines Attributs) <br>
- * // String findMaximum (Instances daten, int index) <br>
- * <br>
- * - Darstellung von Waren (-gruppen), die zusammen gekauft werden <br>
- * // String [] makeApriori(Instances daten) <br>
- * <br>
- * - Kundengruppen finden (Clusteranalyse) <br>
- * // String findCluster (Instances daten, int number) <br>
- * <br>
- * - Verteilung der einzelnen Attribute Kundendaten und Einkaufsverhalten, als
- *    <b>absolute</b> Werte <br>
- * // String attDistributionAbsolute(Instances daten, int index) <br>
  * @author Hilke Fasse
  */
 
@@ -53,12 +29,12 @@ public class WekaBeispielStudierende {
 
 
     /**
-     * ermittelt die angegebene Anzahl der Cluster
+     * Gruppiert den Datensatz mit Wekas {@link SimpleKMeans}.
      *
-     * @param daten  alleDaten, nurKunden, nurWaren - je nach Analyse
-     * @param number Anzahl der Cluster, die ermittelt werden sollen
-     * @return Die einzelnen Cluster in einem String, getrennt durch \n
-     * @throws Exception Fehlerbehandlung muss noch erledigt werden
+     * @param daten zu gruppierender Datensatz ohne gesetztes Klassenattribut
+     * @param number gewünschte Anzahl der Cluster
+     * @return Clusterzentren als Text mit einem Zentrum pro Zeile
+     * @throws Exception wenn die gewünschte Clusterzahl ungültig ist oder Weka das Modell nicht erstellen kann
      */
     String findCluster(Instances daten, int number) throws Exception {
         String[] result;
@@ -88,14 +64,11 @@ public class WekaBeispielStudierende {
     }
 
     /**
-     * Ermittelt aus den Kundendaten die Warengruppen, die haeufig zusammen gekauft
-     * werden Die Regeln werden ueber den Apriori-Algorithmus ermittelt
+     * Ermittelt Apriori-Regeln für gemeinsam gekaufte Warengruppen.
      *
-     * @param daten nurWaren - fuer die Analyse, der zusammen gekauften Waren <br>
-     *              je nach Analyse auch alleDaten oder nurKunden als daten
-     * @return Waren, die zusammen gekauft werden, als Stringarray, dessen Dimension
-     *         sich aus der Anzahl der gefundenen Regeln ergibt
-     * @throws Exception Fehlerbehandlung muss noch erledigt werden
+     * @param daten Eingabedatensatz, für die Warenkorbanalyse mit den Warengruppenspalten
+     * @return eine Textdarstellung von Prämisse und Folge pro gefundener Regel
+     * @throws Exception wenn Weka die Daten nicht filtern oder keine Assoziationsanalyse durchführen kann
      */
     String[] makeApriori(Instances daten) throws Exception {
 
@@ -129,16 +102,13 @@ public class WekaBeispielStudierende {
     }
 
     /**
-     * liefert den haeufigsten Wert eines Attributs zurueck benutzt ZeroR, eine
-     * Wekafunktion fuer das haeufigste Element der nominalen Attribute, bei
-     * numerischen Werten wird der Mittelwert geliefert!
+     * Ermittelt mit {@link ZeroR} den häufigsten nominalen Wert oder bei numerischen Attributen den Mittelwert.
+     * Das gewählte Attribut bleibt im übergebenen Datensatz als Klassenattribut gesetzt.
      *
-     * @param daten Hier wichtig: Daten im <b>arffFormat!</b>
-     *
-     * @param index - Fuer welches Attribut soll das Maximum bestimmt werden (0..9
-     *              hier sinnvoll, da nur diese Daten nominal sind)
-     * @return haeufigstes Element als String
-     * @throws Exception Fehlerbehandlung muss noch erledigt werden
+     * @param daten auszuwertender Weka-Datensatz
+     * @param index nullbasierter Index des auszuwertenden Attributs
+     * @return Vorhersage des ZeroR-Modells als Text
+     * @throws Exception wenn Weka für das gewählte Attribut kein ZeroR-Modell erstellen kann
      */
     String findMaximum(Instances daten, int index) throws Exception {
         String[] max;
@@ -155,12 +125,11 @@ public class WekaBeispielStudierende {
     }
 
     /**
-     * Verteilung der einzelnen Attribute Kundendaten und Einkaufsverhalten, als
-     * <b>absolute</b> Werte
+     * Gibt die absoluten Häufigkeiten eines nominalen Attributs aus.
      *
-     * @param daten - alleDaten
-     * @param index - welches Attribut soll ausgewertet werden?
-     * @return Verteilung des Attributs
+     * @param daten auszuwertender Weka-Datensatz
+     * @param index nullbasierter Index des nominalen Attributs
+     * @return Attributname mit den formatierten Häufigkeiten
      */
     String attDistributionAbsolute(Instances daten, int index) {
         int attCount;
@@ -181,6 +150,12 @@ public class WekaBeispielStudierende {
     }
 
 
+    /**
+     * Lädt den eingebetteten ARFF-Beispieldatensatz und gibt die Weka-Auswertungen auf der Konsole aus.
+     *
+     * @param args ungenutzte Kommandozeilenargumente
+     * @throws Exception wenn der Datensatz nicht geladen oder eine Weka-Analyse nicht ausgeführt werden kann
+     */
     public static void main(String[] args) throws Exception {
 
         Instances alleDaten;
