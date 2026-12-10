@@ -14,6 +14,10 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Prüft CSV-Dateien anhand des erwarteten Einkaufsschemas und speichert die Einkaufsdaten in der aktuellen
+ * Sitzung.
+ */
 @Service
 public class ImportService {
 
@@ -47,10 +51,24 @@ public class ImportService {
 
     private final DataStorage session;
 
+    /**
+     * Erstellt den Importdienst für einen sitzungsgebundenen Datenspeicher.
+     *
+     * @param session Speicher für den importierten Datensatz
+     */
     public ImportService(DataStorage session) {
         this.session = session;
     }
 
+    /**
+     * Prüft die CSV-Datei auf Pflichtspalten und deren von Weka erkannte Datentypen.
+     * Ersetzt nach erfolgreichem Einlesen den Datensatz der Sitzung. Zusätzliche Spalten sind zulässig.
+     *
+     * @param file CSV-Upload mit Attributnamen in der Kopfzeile
+     * @throws IOException wenn beim Öffnen oder Laden der Datei ein Ein-/Ausgabefehler auftritt
+     * @throws InvalidCSVException bei ungültiger CSV-Struktur, fehlenden Pflichtspalten oder falschen
+     *     Datentypen
+     */
     public void loadCSV(@NonNull MultipartFile file) throws IOException, InvalidCSVException {
         // TODO: Pflichtspalten, Datentypen und erlaubte Werte vor dem Speichern validieren
         // und Validierungsfehler als verständliche Fehlermeldung beim Import anzeigen.

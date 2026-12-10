@@ -14,6 +14,11 @@ import weka.filters.unsupervised.attribute.NumericToNominal;
 
 import java.util.*;
 
+/**
+ * Berechnet Kennzahlen und Warenkorbanalysen aus den Einkaufsdaten der aktuellen HTTP-Sitzung.
+ * Die Auswertungsmethoden setzen einen importierten Datensatz voraus.
+ * Mit {@link #hasData()} lässt sich prüfen, ob er Einkaufszeilen enthält.
+ */
 @Service
 public class MetricsService {
 
@@ -85,26 +90,51 @@ public class MetricsService {
 
     private Set<String> times = new TreeSet<>();
 
+    /**
+     * Erstellt den Auswertungsdienst.
+     *
+     * @param session sitzungsgebundener Speicher für die Weka-Einkaufsdaten
+     */
     public MetricsService(DataStorage session) {
         this.storage = session;
     }
 
+    /**
+     * Übernimmt nach dem Import die im Datensatz definierten Einkaufszeiträume gemäß {@link #setTimes()}.
+     */
     public void init() {
         setTimes();
     }
 
+    /**
+     * Prüft, ob die aktuelle Sitzung Einkaufszeilen enthält.
+     *
+     * @return {@code true}, wenn ein Datensatz mit mindestens einer Einkaufszeile vorliegt
+     */
     public boolean hasData() {
+        if (storage.getInstances() == null)
+            return false;
+
         return !storage.getInstances().isEmpty();
     }
 
+    /**
+     * Zählt die Einkaufszeilen des importierten Datensatzes.
+     *
+     * @return Anzahl der Einkaufszeilen
+     */
     public int dataCount() {
         return storage.getInstances().size();
     }
 
-    // Gesamtsumme aller Einkäufe
+    /**
+     * Addiert die Einkaufssummen mit einem ganzzahligen Akkumulator.
+     *
+     * @return Gesamtumsatz als Ganzzahl
+     */
     public int total() {
         Instances data = storage.getInstances();
-        int total = -1;
+        int total = 0;
 
         Attribute sum = data.attribute("Einkaufssumme");
 
@@ -115,27 +145,46 @@ public class MetricsService {
         return total;
     }
 
+    /**
+     * Summiert die Einkaufssummen je Einkaufstag.
+     *
+     * @return Umsatz je im Datensatz vorkommendem Einkaufstag
+     */
     public Map<String, Integer> getDayRevenue() {
         Instances data = storage.getInstances();
 
         return mapAttributeRevenue(data, "Einkaufstag");
     }
 
-    // Kundenzahl pro Tag
+    /**
+     * Zählt je Einkaufstag die Einkaufszeilen.
+     *
+     * @return Anzahl der Einkäufe je im Datensatz vorkommendem Einkaufstag
+     */
     public Map<String, Integer> mapDayCustomer() {
         Instances data = storage.getInstances();
 
         return mapAttributeCustomer(data, "Einkaufstag");
     }
 
-    // Stärkster Tag nach Kundenhäufigkeit
+    /**
+     * Ermittelt einen Einkaufstag mit der größten Anzahl an Einkaufszeilen.
+     *
+     * @return Eintrag mit Einkaufstag und Anzahl der Einkäufe
+     * @throws NoSuchElementException wenn der Datensatz keine Einkaufszeilen enthält
+     */
     public Map.Entry<String, Integer> getBestDayCustomer() {
         return mapDayCustomer().entrySet().stream()
                 .max(Comparator.comparing(Map.Entry::getValue))
                 .orElseThrow();
     }
 
-    // liefert für jeden Tag für jeden Zeitraum den Umsatz
+    /**
+     * Summiert die Einkaufssummen je Kombination aus Einkaufstag und Einkaufszeitraum.
+     *
+     * @return Einkaufstage mit je einer Zuordnung von Einkaufszeitraum zu Umsatz für die beobachteten
+     *     Kombinationen
+     */
     public Map<String, Map<String, Integer>> mapTimeRevenueDay() {
         Instances data = storage.getInstances();
 
@@ -169,13 +218,20 @@ public class MetricsService {
         return result;
     }
 
-    // liefert für jeden Zeitraum den Umsatz
+    /**
+     * Summiert die Einkaufssummen je Einkaufszeitraum.
+     *
+     * @return Umsatz je im Datensatz vorkommendem Einkaufszeitraum
+     */
     public Map<String, Integer> mapTimeRevenue() {
         Instances data = storage.getInstances();
 
         return mapAttributeRevenue(data, "Einkaufsuhrzeit");
     }
 
+    /**
+     * Ergänzt die interne Zeitraummenge um die im nominalen Attribut {@code Einkaufsuhrzeit} definierten Werte.
+     */
     public void setTimes() {
         Instances data = storage.getInstances();
 
@@ -199,12 +255,25 @@ public class MetricsService {
         return result;
     }
 
+    /**
+     * Zählt die Einkaufszeilen je Einkaufszeitraum.
+     *
+     * @return Anzahl der Einkäufe je im Datensatz vorkommendem Einkaufszeitraum
+     */
     public Map<String, Integer> getTimeCustomer() {
         Instances data = storage.getInstances();
 
         return mapAttributeCustomer(data, "Einkaufsuhrzeit");
     }
 
+    /**
+     * Ermittelt mit Weka Apriori Regeln für gemeinsam gekaufte Warengruppen.
+     * Die Analyse entfernt auf einer Kopie die ersten zehn Spalten. In den verbleibenden Spalten steht
+     * {@code 0} für einen fehlenden Kauf. Werte über eins werden auf eins begrenzt.
+     *
+     * @return gefundene Regeln mit Confidence, relativem Support und Lift
+     * @throws RuntimeException wenn Weka die Daten nicht aufbereiten oder analysieren kann
+     */
     public List<AprioriRuleDTO> getItemsBoughtTogether() {
         // Arbeiten auf einer Kopie um Storagedaten nicht zu verändern
         Instances data = new Instances(storage.getInstances());
@@ -268,7 +337,11 @@ public class MetricsService {
         return aprioriRules;
     }
 
-    // Umsatz pro Artikel
+    /**
+     * Addiert die Umsatzwerte der Warengruppen über alle Einkaufszeilen.
+     *
+     * @return Umsatz je Warengruppe, einschließlich Warengruppen ohne Umsatz
+     */
     public Map<String, Integer> mapItemRevenue() {
         Instances data = storage.getInstances();
 
@@ -286,19 +359,33 @@ public class MetricsService {
         return result;
     }
 
+    /**
+     * Ermittelt eine Warengruppe mit dem höchsten Umsatz.
+     *
+     * @return Eintrag mit Warengruppe und Umsatz
+     */
     public Map.Entry<String, Integer> getMostRevenueItem() {
         Map<String, Integer> result = mapItemRevenue();
         return result.entrySet().stream()
                 .max(Map.Entry.comparingByValue()).get();
     }
 
+    /**
+     * Ermittelt eine Warengruppe mit dem niedrigsten Umsatz.
+     *
+     * @return Eintrag mit Warengruppe und Umsatz
+     */
     public Map.Entry<String, Integer> getLeastRevenueItem() {
         Map<String, Integer> result = mapItemRevenue();
         return result.entrySet().stream()
                 .min(Map.Entry.comparingByValue()).get();
     }
 
-    // Deckungsbeiträge für jeden Artikel
+    /**
+     * Multipliziert den Umsatz jeder Warengruppe mit ihrem festgelegten Deckungsbeitragssatz.
+     *
+     * @return Deckungsbeitrag als Betrag je Warengruppe
+     */
     public Map<String, Double> mapItemMargin() {
         Instances data = storage.getInstances();
 
@@ -311,9 +398,12 @@ public class MetricsService {
         return margins;
     }
 
-    public void getItemsMargin() {
-    }
-
+    /**
+     * Berechnet für zwei verschiedene Warengruppen den Anteil aller Einkäufe, in denen beide vorkommen.
+     * Eine Warengruppe gilt bei einem Wert größer null als gekauft.
+     *
+     * @return symmetrische Zuordnung für gemeinsam gekaufte Paare mit Werten zwischen {@code 0} und {@code 1}
+     */
     public Map<String, Map<String, Double>> getItemsSupportMatrix() {
         Instances data = storage.getInstances();
 
@@ -337,6 +427,13 @@ public class MetricsService {
         return result;
     }
 
+    /**
+     * Berechnet, in welchem Anteil der Einkäufe mit der Prämisse auch die Folge vorkommt.
+     * Eine Warengruppe gilt bei einem Wert größer null als gekauft.
+     *
+     * @return Zuordnung von Prämisse zu Folge mit Werten zwischen {@code 0} und {@code 1} oder {@code null},
+     *     wenn die Prämisse nie gekauft wurde
+     */
     public Map<String, Map<String, Double>> getItemsConfidenceMatrix() {
         Instances data = storage.getInstances();
 

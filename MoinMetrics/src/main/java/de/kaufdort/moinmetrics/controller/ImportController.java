@@ -17,6 +17,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.io.IOException;
 import java.util.Locale;
 
+/**
+ * Verarbeitet CSV-Uploads für die aktuelle HTTP-Sitzung.
+ */
 @Controller
 @SessionScope
 public class ImportController {
@@ -26,6 +29,14 @@ public class ImportController {
     private final TimerService timerService;
     private final DataStorage session;
 
+    /**
+     * Erstellt den Controller mit den Abhängigkeiten für den Import.
+     *
+     * @param importService Dienst zum Prüfen und Laden der CSV-Datei
+     * @param metricsService Dienst zum Initialisieren der Auswertung
+     * @param session sitzungsgebundener Speicher für die importierten Einkäufe
+     * @param timerService Zeitmessung für Import und Initialisierung
+     */
     public ImportController(ImportService importService, MetricsService metricsService, DataStorage session, TimerService timerService) {
         this.importService = importService;
         this.metricsService = metricsService;
@@ -33,12 +44,26 @@ public class ImportController {
         this.timerService = timerService;
     }
 
+    /**
+     * Zeigt das Formular zum Hochladen von Einkaufsdaten an.
+     *
+     * @param model MVC-Modell für die Begrüßung
+     * @return Name der Importansicht
+     */
     @GetMapping("/import")
     public String showImport(Model model) {
         model.addAttribute("message", "Willkommen bei MoinMetrics!");
         return "import";
     }
 
+    /**
+     * Importiert eine CSV-Datei in die aktuelle Sitzung und initialisiert die Auswertung.
+     *
+     * @param file hochgeladene Datei aus dem Formularfeld {@code file}
+     * @param redirectAttributes Flash-Attribute für Fehlermeldung oder Importergebnis mit Dauer und Anzahl der
+     *     Einkäufe
+     * @return Weiterleitung zur Auswertung bei Erfolg oder zurück zum Importformular bei einem Importfehler
+     */
     @PostMapping("/api/import")
     public String importCSV(
             @RequestParam("file") MultipartFile file,

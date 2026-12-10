@@ -1,0 +1,5 @@
+Geschlecht,Alter,Kinder,Familienstand,Berufstaetig,Einkaufstag,Einkaufsuhrzeit,Wohnort,Haushaltsnettoeinkommen,Einkaufssumme,Fertiggerichte,Tiefkuehlware,Milchprodukte,Backwaren,Obst/Gemuese,Spirituosen,Tiernahrung,Bier,Frischfleisch,Drogerieartikel,Konserven,Kaffee/Tee,Suessigkeiten,Wurstwaren,Schreibwaren
+w,>60,nein,ledig,nein,Montag,<10 Uhr,Stadt,niedrig,20,0,0,10,10,0,0,0,0,0,0,0,0,0,0,0
+m,>60,nein,ledig,nein,Montag,10-12 Uhr,Stadt,niedrig,20,0,0,10,10,0,0,0,0,0,0,0,0,0,0,0
+w,>60,nein,ledig,nein,Dienstag,<10 Uhr,Stadt,niedrig,25,0,0,25,0,0,0,0,0,0,0,0,0,0,0,0
+m,>60,nein,ledig,nein,Montag,12-14 Uhr,Stadt,niedrig,5,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0

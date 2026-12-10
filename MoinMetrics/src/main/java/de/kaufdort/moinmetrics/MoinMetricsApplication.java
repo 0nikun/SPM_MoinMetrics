@@ -9,6 +9,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 
+/**
+ * Startet MoinMetrics eigenständig oder in einem externen Servlet-Container.
+ */
 @SpringBootApplication
 public class MoinMetricsApplication extends SpringBootServletInitializer {
 
@@ -23,6 +26,11 @@ public class MoinMetricsApplication extends SpringBootServletInitializer {
         return application.sources(MoinMetricsApplication.class);
     }
 
+    /**
+     * Startet die Anwendung und öffnet bei aktiviertem {@code app.open-browser} die lokale Startseite.
+     *
+     * @param args Kommandozeilenargumente für Spring Boot
+     */
     public static void main(String[] args) {
         var context = SpringApplication.run(MoinMetricsApplication.class, args);
         var environment = context.getEnvironment();
